@@ -15,7 +15,7 @@ from openpyxl.formula.tokenizer import Token, Tokenizer
 from openpyxl.formula.translate import Translator
 from openpyxl.utils import column_index_from_string, get_column_letter
 
-APP_VERSION = "2.2.0"
+APP_VERSION = "2.2.1"
 
 # ============================================================
 # WORKBOOK LAYOUT
@@ -1827,7 +1827,11 @@ def main():
                         str(int(v)) if isinstance(v, float) else str(v)
                         for lbl, v in zip(summary["Result"], summary[col])]
     st.dataframe(summary, hide_index=True)
-    d1, d2 = st.columns(2)
+    try:
+        buttons = st.container(horizontal=True)   # side by side, left-aligned
+        d1 = d2 = buttons
+    except TypeError:                              # older Streamlit without horizontal containers
+        d1, d2, _ = st.columns([1, 1, 2])
     xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     d1.download_button(f"Download {result.live_name}", result.live_bytes, file_name=result.live_name, mime=xlsx)
     d2.download_button(f"Download {result.client_name}", result.client_bytes, file_name=result.client_name, mime=xlsx)
